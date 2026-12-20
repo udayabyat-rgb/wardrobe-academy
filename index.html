@@ -74,7 +74,7 @@ textarea,input[type=text]{width:100%;font:inherit;padding:8px 10px;border-radius
 [dir=rtl] .steps{padding-left:0;padding-right:22px}[dir=rtl] .steps li.cue{margin-left:0;margin-right:-8px}
 [dir=rtl] .nd:not(:last-child):after{left:calc(-50% + 24px);right:calc(50% + 24px)}
 [dir=rtl] .tr th,[dir=rtl] .tr td{text-align:right}[dir=rtl] .th{text-align:right}
-</style>
+.certw{max-width:1000px;margin:0 auto}.certbar{gap:8px;flex-wrap:wrap}.certbar input{flex:1;min-width:200px}#certImg{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 4px 24px rgba(15,42,67,.15)}.btn.off{opacity:.5;cursor:not-allowed}@media print{@page{size:A4 landscape;margin:0}body *{visibility:hidden}#certImg,#certImg *{visibility:visible}#certImg{position:fixed;inset:0;width:100%;height:auto;box-shadow:none;border-radius:0}}</style>
 </head>
 <body>
 <header class="bar">
@@ -275,10 +275,39 @@ function examEnd(){
 /* certificate */
 function vCert(){
  if(!certOK()){$("#app").innerHTML=`<div class="card"><h2>${tr("certLockH")}</h2><p>${tr("certLockP")}</p><a class="btn" href="#path">${tr("backPath")}</a></div>`;return}
- const done=LK.filter(laneDone).map(k=>LN(k).n).join(lang==="ar"?"، ":", ");
- $("#app").innerHTML=`<div class="row nopr" style="max-width:860px;margin:0 auto 12px"><input type="text" id="nm" placeholder="${tr("typeName")}" value="${esc(S.name)}"><button class="btn" id="pr">${tr("printB")}</button></div>
- <div class="cert"><p class="tl-h">${tr("brand2")}</p><h1>${tr("certH")}</h1><p>${tr("certThis")}</p><div class="nm" id="nmT">${esc(S.name||tr("yourName"))}</div><p>${tr("certDid")}</p><p><b>${tr("certBr")}</b> ${done}<br><b>${tr("certQ")}</b> ${S.exam.best}%<br><b>${tr("certD")}</b> ${esc(S.exam.date||new Date().toLocaleDateString())}</p></div>`;
- $("#nm").oninput=e=>{S.name=e.target.value;save();$("#nmT").textContent=S.name||tr("yourName")};$("#pr").onclick=()=>window.print();
+ const AR=lang==="ar",T=AR?{dl:"⬇ تنزيل الشهادة (صورة)",open:"↗ فتح في المتصفح",hint:"إذا لم يحدث شيء داخل Teams، اختر «فتح في المتصفح» ثم نزّل أو اطبع من هناك.",need:"اكتب اسمك أولًا ليظهر على الشهادة.",id:"رقم الشهادة",sub:"تدريب مكتبة الخزائن · بوابة التصميم",seal:"معتمد"}:{dl:"⬇ Download certificate (image)",open:"↗ Open in browser",hint:"If nothing happens inside Teams, select Open in browser and download or print from there.",need:"Type your name first so it appears on the certificate.",id:"Certificate ID",sub:"Wardrobe Library training · Design Portal",seal:"CERTIFIED"};
+ $("#app").innerHTML=`<div class="certw"><div class="row nopr certbar"><input type="text" id="nm" placeholder="${tr("typeName")}" value="${esc(S.name)}"><a class="btn" id="dl">${T.dl}</a><button class="btn ghost" id="pr">${tr("printB")}</button><a class="btn ghost" id="ob" target="_blank" rel="noopener">${T.open}</a></div><p class="sub nopr" id="cmsg" style="margin:6px 0 12px">${T.hint}</p><img id="certImg" alt="${tr("certH")}"></div>`;
+ $("#ob").href=location.href.split("#")[0]+"#cert";
+ function cid(){const k=(S.name||"")+"|"+(S.exam.date||"")+"|"+S.exam.best;let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return "WA-"+((h>>>0).toString(36).toUpperCase().padStart(7,"0").slice(-7))}
+ function draw(){
+  const W=1600,H=1131,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const F='"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif',NAVY="#0f2a43",TEAL="#1ba39c",MUTE="#64748b",AMB="#f5a524";
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  x.fillStyle="#f4f7fa";x.fillRect(40,40,W-80,110);x.fillStyle=TEAL;x.fillRect(40,150,W-80,5);
+  x.strokeStyle=NAVY;x.lineWidth=18;x.strokeRect(9,9,W-18,H-18);x.strokeStyle=TEAL;x.lineWidth=3;x.strokeRect(40,40,W-80,H-80);
+  x.direction=AR?"rtl":"ltr";x.textAlign="center";x.textBaseline="alphabetic";
+  const t=(s,y,sz,col,w)=>{x.font=(w||"400")+" "+sz+"px "+F;x.fillStyle=col;let z=sz;while(x.measureText(s).width>W-260&&z>14){z-=2;x.font=(w||"400")+" "+z+"px "+F}x.fillText(s,W/2,y)};
+  t(AR?tr("brand2"):tr("brand2").toUpperCase(),112,34,TEAL,"700");
+  t(tr("certH"),270,72,NAVY,"700");
+  t(tr("certThis"),350,30,MUTE);
+  const nm=S.name||tr("yourName");t(nm,465,80,S.name?TEAL:"#b8c4d0","700");
+  x.strokeStyle="#dce3ea";x.lineWidth=2;x.beginPath();x.moveTo(400,500);x.lineTo(W-400,500);x.stroke();
+  t(tr("certDid"),570,32,"#1f2d3d");
+  const br=LK.filter(laneDone).map(k=>LN(k).n).join(AR?"، ":", ");
+  const cols=[[tr("certBr").replace(/[:：]\s*$/,""),br],[tr("certQ").replace(/[:：]\s*$/,""),S.exam.best+"%"],[tr("certD").replace(/[:：]\s*$/,""),S.exam.date||new Date().toLocaleDateString()]];
+  const cw=380,y0=680;(AR?cols.slice().reverse():cols).forEach((cc,i)=>{const cx=W/2+(i-1)*(cw+40);x.fillStyle="#f4f7fa";x.fillRect(cx-cw/2,y0-50,cw,130);x.fillStyle=TEAL;x.fillRect(cx-cw/2,y0-50,cw,5);
+   x.font="400 24px "+F;x.fillStyle=MUTE;x.fillText(cc[0],cx,y0);let z=34;x.font="700 "+z+"px "+F;while(x.measureText(cc[1]).width>cw-30&&z>16){z-=2;x.font="700 "+z+"px "+F}x.fillStyle=NAVY;x.fillText(cc[1],cx,y0+55)});
+  const sx=W/2,sy=880;x.beginPath();x.arc(sx,sy,72,0,7);x.fillStyle=AMB;x.fill();x.beginPath();x.arc(sx,sy,60,0,7);x.strokeStyle="#fff";x.lineWidth=3;x.stroke();
+  x.fillStyle="#fff";x.font="700 44px "+F;x.fillText("★",sx,sy+8);x.font="700 15px "+F;x.fillText(T.seal,sx,sy+40);
+  x.font="400 22px "+F;x.fillStyle=MUTE;x.textAlign=AR?"right":"left";x.fillText(T.id+": "+cid(),AR?W-110:110,H-85);
+  x.textAlign=AR?"left":"right";x.fillText(T.sub,AR?110:W-110,H-85);
+  return c.toDataURL("image/png");
+ }
+ function upd(){const u=draw();$("#certImg").src=u;const a=$("#dl");if(S.name){a.href=u;a.download="Wardrobe_Academy_Certificate_"+S.name.replace(/[^\w\u0600-\u06FF -]/g,"").trim().replace(/\s+/g,"_")+".png";a.classList.remove("off");$("#cmsg").textContent=T.hint}else{a.removeAttribute("href");a.classList.add("off");$("#cmsg").textContent=T.need}}
+ $("#nm").oninput=e=>{S.name=e.target.value;save();upd()};
+ $("#dl").onclick=e=>{if(!S.name){e.preventDefault();$("#nm").focus()}};
+ $("#pr").onclick=()=>{if(!S.name){$("#nm").focus();$("#cmsg").textContent=T.need;return}window.print()};
+ upd();
 }
 /* profile */
 function summary(){return "Wardrobe Academy progress\nLearner: "+(S.name||"(no name)")+"\nModules complete: "+doneN()+" of "+D.M.length+"\n"+LK.map(k=>D.LANES[k].n+": "+lanePct(k)+"%").join("\n")+"\nFinal quiz: "+(S.exam.best?S.exam.best+"%"+(S.exam.pass?" (passed)":""):"not taken")+"\nXP: "+xp()}
