@@ -191,6 +191,8 @@ function vMod(id){
  const m0=MID[id];if(!m0){location.hash="#path";return}
  const tk=++vTok;if(!(id in FV.en&&id in FV.ar))$("#app").innerHTML=`<p class="sub">${tr("loadingV")}</p>`;
  Promise.all([probe("en",id),probe("ar",id)]).then(([en,ar])=>{if(tk===vTok)vModR(id,{en,ar})})}
+/* guide sync: step start times (s) and guide-page switch times (p), per video language; read from each video's captions */
+const SYNC={"en":{"intro":{"s":[1,7,13]},"s1":{"s":[2,8,19]},"s2":{"s":[1,6,11]},"s3":{"s":[3,10,16]},"hub":{"s":[0.8,10,18.2]},"h4":{"s":[3,8.2,13]},"h5":{"s":[2,7,10]},"h6":{"s":[1,3,6]},"h7":{"s":[4.5,7.8,17.5],"p":[0,11.8]},"h8":{"s":[2.5,9.5,14.8],"p":[0,18.2]},"h9":{"s":[2.5,3.5,18]},"c4":{"s":[3.2,6.5,9.5,15,19.8,27.2]},"c5":{"s":[4.8,7.8,10.5]},"c6":{"s":[2.2,5.5,7.5]},"c7":{"s":[2.2,7,13.2]},"c8":{"s":[1.8,9.2,14.2],"p":[0,17.8]},"c9":{"s":[2,5.2,10.2]},"l4":{"s":[3.5,8.8,15.8,22.5]},"l5":{"s":[2,5.5,8.8]},"l7":{"s":[4.5,8.8,12.5]},"l8":{"s":[1.8,3,6.2]},"l9":{"s":[1.8,7,10.8]},"rnd":{"s":[5.2,15.5,65.8,97,159.5],"p":[0,15.5,65.8,97,159.5]},"wrap":{"s":[2.2,6.2,10.2],"p":[0,6.2]}},"ar":{"intro":{"s":[3.8,12,19.2]},"s1":{"s":[2.2,10.2,22]},"s2":{"s":[2.8,7.8,15.2]},"s3":{"s":[4.8,15,28.2]},"hub":{"s":[1.5,11.5,21.8]},"h4":{"s":[3.2,9.5,14.2]},"rnd":{"s":[5.2,15.5,65.8,97,129.5],"p":[0,15.5,65.8,97,129.5]},"wrap":{"s":[2.8,7.5,12.5],"p":[0,7.5]}}};
 function vModR(id,fv){
  const m0=MID[id];
  const m=ml(m0),lane=LK.includes(m0.tk)?m0.tk:null,seq=lane?D.LANES[lane].ids:(m0.tk==="core"?CORE:END);
@@ -199,7 +201,7 @@ function vModR(id,fv){
  let src=null,isOrig=false,fb=false;
  let lk=null;
  if(own)src=own;else if(fv[lang])src=fv[lang];else if(lnk(lang,id))lk=lnk(lang,id);else if(orig&&lang!=="ar"){src=orig;isOrig=true}
- const hasV=!!src,cues=isOrig?m0.cues:[];let gp=0;
+ const SY=(!own&&!isOrig&&src&&src===fv[lang]&&SYNC[lang]&&SYNC[lang][id])||null;const hasV=!!src,cues=isOrig?m0.cues:(SY?SY.s:[]),PG=SY&&SY.p&&SY.p.length===m0.g.length?SY.p:null;let gp=0,gman=0;
  const vlTxt=tr("vl")+": "+tr("lEn")+" ("+(UP.en[id]?tr("yrs"):fv.en?tr("tms"):lnk("en",id)?tr("olk"):orig?tr("orig"):tr("scr"))+") · "+tr("lAr")+" ("+(UP.ar[id]?tr("yrs"):fv.ar?tr("tms"):lnk("ar",id)?tr("olk"):m0.sc.length?tr("scr"):tr("none"))+")";
  $("#app").innerHTML=`<p class="crumb"><a href="#path">${tr("crumbPath")}</a> › ${lane?tr("crumbBranch").replace("{n}",LN(lane).n):(m0.tk==="core"?tr("crumbCore"):tr("crumbFin"))} › ${esc(m.step)}</p>
  <h1>${esc(m.step)}: ${esc(m.t)}</h1><p class="sub">${hasV||lk?tr("tVideo"):tr("tScript")} · ${fmt(m0.d)}</p>
@@ -219,7 +221,7 @@ function vModR(id,fv){
  </div>
  <aside class="gp card"><div class="tabs"><b>${tr("gpage")}</b>${m0.g.length>1?m0.g.map((p,k)=>`<button class="tab${k?"":" on"}" data-k="${k}">${tr("pp")} ${p}</button>`).join(""):`<span style="color:var(--mute)">${tr("pp")} ${m0.g[0]}</span>`}</div><button class="shot" id="gs"><img id="gi" alt=""></button><p class="sub" style="margin:8px 0 0;font-size:12px">${tr("enl")}</p></aside></div>`;
  const showG=k=>{gp=k;$("#gi").src=MEDIA.P[m0.g[k]];$("#gi").alt=tr("gpage")+" "+m0.g[k];$$(".tab").forEach((t,j)=>t.classList.toggle("on",j===k))};showG(0);
- $("#gs").onclick=()=>lb(MEDIA.P[m0.g[gp]],tr("gpage")+" "+m0.g[gp]);$$(".tab").forEach(t=>t.onclick=()=>showG(+t.dataset.k));
+ $("#gs").onclick=()=>lb(MEDIA.P[m0.g[gp]],tr("gpage")+" "+m0.g[gp]);$$(".tab").forEach(t=>t.onclick=()=>{gman=Date.now()+15000;showG(+t.dataset.k)});
  const cb=()=>{$("#cb").textContent=S.done[id]?tr("completed"):tr("complete");$("#cb").className="btn "+(S.done[id]?"ghost":"alt")};cb();
  $("#cb").onclick=()=>{if(S.done[id]){delete S.done[id]}else{S.done[id]=1;toast(tr("modDone")+(lane&&laneDone(lane)?" · "+tr("branchDone").replace("{n}",LN(lane).n):""))}save();cb();hdr()};
  $("#nt").oninput=e=>{S.notes[id]=e.target.value;save()};
@@ -232,6 +234,7 @@ function vModR(id,fv){
  if($("#rv"))$("#rv").onclick=async()=>{URL.revokeObjectURL(UP[lang][id]);delete UP[lang][id];await idbDo("readwrite",s=>s.delete(vkey(lang,id)));vMod(id)};
  if(hasV){const v=$("#vid");v.src=src;v.onloadedmetadata=()=>{const p=S.pos[id];if(p&&p<v.duration-3)v.currentTime=p};
   let last=0;v.ontimeupdate=()=>{if(cues.length){let k=-1;cues.forEach((t,j)=>{if(v.currentTime>=t)k=j});$$(".steps li").forEach((e,j)=>e.classList.toggle("on",j===k))}
+   if(PG&&Date.now()>gman){let k=0;PG.forEach((t,j)=>{if(v.currentTime>=t)k=j});if(k!==gp)showG(k)}
    if(Math.abs(v.currentTime-last)>2){last=v.currentTime;S.pos[id]=last;save()}
    if(v.duration&&v.currentTime/v.duration>.9&&!S.done[id]){S.done[id]=1;save();cb();hdr();toast(tr("modDone"))}};
   $$(".cue").forEach(e=>e.onclick=()=>{v.currentTime=+e.dataset.t;v.play().catch(()=>{})})}
