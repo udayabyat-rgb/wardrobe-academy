@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wardrobe Academy has moved</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://abyat-academy.github.io/eco-wardrobe/">
+<noscript><meta http-equiv="refresh" content="0; url=https://abyat-academy.github.io/eco-wardrobe/"></noscript>
+<script>
+(function(){
+  var NEW="https://abyat-academy.github.io/eco-wardrobe/";
+  // Keep any page inside the course (e.g. #m/rnd) and carry saved progress to the new address.
+  var path=location.pathname.replace(/^\/wardrobe-academy\/?/,"");
+  if(path==="index.html"||path==="404.html")path="";
+  var hash=location.hash.replace(/^#/,""), data={}, n=0;
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^wa/.test(k)){data[k]=localStorage.getItem(k);n++;}}}catch(e){}
+  var url=NEW+path+location.search;
+  if(n&&!path)url+="#wa-move="+encodeURIComponent(JSON.stringify(data))+"|"+hash;
+  else if(hash)url+="#"+hash;
+  location.replace(url);
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;color:#333;text-align:center}a{color:#0a6}</style>
+</head><body>
+<div><h2>Wardrobe Academy has moved</h2><p>Taking you to the new address&hellip;</p>
+<p><a href="https://abyat-academy.github.io/eco-wardrobe/">abyat-academy.github.io/eco-wardrobe</a></p>
+<p dir="rtl">انتقلت الأكاديمية إلى عنوان جديد</p></div>
+</body></html>

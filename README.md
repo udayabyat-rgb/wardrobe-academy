@@ -1,4 +1,5 @@
-# Wardrobe Academy
+# Wardrobe Academy has moved
 
-Training course for the Wardrobe Library in the Design Portal. Open `index.html` (published with GitHub Pages).
-Videos live in `English/` and `Arabic/`, named by module code (intro, s1-s3, hub, h4-h9, c4-c9, l4, l5, l7, l8, l9, rnd, wrap).
+The course now lives at **https://abyat-academy.github.io/eco-wardrobe/** (repository `abyat-academy/eco-wardrobe`).
+
+This repository only redirects the old address. `index.html` and `404.html` send visitors to the same page on the new site and carry their saved progress (browser storage keys starting with `wa`) along.
