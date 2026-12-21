@@ -239,11 +239,12 @@ function vModR(id,fv){
    if(+v.value===qz.a){S.quiz[id]=1;save();hdr();toast(tr("correct"));qh()}else{$("#qf").style.color="#d9534f";$("#qf").textContent=tr("wrong")}}};qh();
  $("#fiAr").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)addVideo(f,"ar",id)};$("#fiEn").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)addVideo(f,"en",id)};
  if($("#rv"))$("#rv").onclick=async()=>{URL.revokeObjectURL(UP[lang][id]);delete UP[lang][id];await idbDo("readwrite",s=>s.delete(vkey(lang,id)));vMod(id)};
- if(hasV){const v=$("#vid");v.src=src;v.onloadedmetadata=()=>{const p=S.pos[id];if(p&&p<v.duration-3)v.currentTime=p};
+ if(hasV){const v=$("#vid");v.src=src;v.onloadedmetadata=()=>{const p=S.pos[id];if(p&&p>5&&p<v.duration-3&&!$("#rsm")){const b=document.createElement("button");b.id="rsm";b.className="btn ghost";b.textContent=(lang==="ar"?"↻ تابع من ":"↻ Resume from ")+fmt(p);b.onclick=()=>{v.currentTime=p;v.play().catch(()=>{});b.remove()};$(".fsbar").prepend(b);v.addEventListener("play",()=>setTimeout(()=>{if(v.currentTime>3&&b.isConnected)b.remove()},4000),{once:true})}};
   let last=0;v.ontimeupdate=()=>{if(cues.length){let k=-1;cues.forEach((t,j)=>{if(v.currentTime>=t)k=j});$$(".steps li").forEach((e,j)=>e.classList.toggle("on",j===k))}
    if(PG&&Date.now()>gman){let k=0;PG.forEach((t,j)=>{if(v.currentTime>=t)k=j});if(k!==gp)showG(k)}
    if(Math.abs(v.currentTime-last)>2){last=v.currentTime;S.pos[id]=last;save()}
    if(v.duration&&v.currentTime/v.duration>.9&&!S.done[id]){S.done[id]=1;save();cb();hdr();toast(tr("modDone"))}};
+  v.onended=()=>{delete S.pos[id];save()};
   $$(".cue").forEach(e=>e.onclick=()=>{v.currentTime=+e.dataset.t;v.play().catch(()=>{})})}
  else if(!lk&&m.sc.length)sbSetup(m0.d,m);
 }
